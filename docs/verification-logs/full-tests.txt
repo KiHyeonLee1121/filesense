@@ -1,0 +1,26 @@
+CoreTest PASS 34 checks; fixtures=data\test-26dad8cf-d546-4531-bce6-07477601290f
+UiTest PASS rules and sorted/filtered multi-selection (EDT)
+MODEL_UNAVAILABLE: InvocationTargetException
+MODEL_UNAVAILABLE: InvocationTargetException
+MODEL_READY inputs={input_ids=NodeInfo(name=input_ids,info=TensorInfo(javaType=INT64,onnxType=ONNX_TENSOR_ELEMENT_DATA_TYPE_INT64,shape=[-1, -1],dimNames=[batch_size,sequence_length])), attention_mask=NodeInfo(name=attention_mask,info=TensorInfo(javaType=INT64,onnxType=ONNX_TENSOR_ELEMENT_DATA_TYPE_INT64,shape=[-1, -1],dimNames=[batch_size,sequence_length])), token_type_ids=NodeInfo(name=token_type_ids,info=TensorInfo(javaType=INT64,onnxType=ONNX_TENSOR_ELEMENT_DATA_TYPE_INT64,shape=[-1, -1],dimNames=[batch_size,sequence_length]))} outputs={last_hidden_state=NodeInfo(name=last_hidden_state,info=TensorInfo(javaType=FLOAT,onnxType=ONNX_TENSOR_ELEMENT_DATA_TYPE_FLOAT,shape=[-1, -1, 384],dimNames=[batch_size,sequence_length,""]))} dictionary=2026-11-20.1
+SEMANTIC query=dynamic link library top=library score=0.70833 margin=0.52123 accepted=true ms=3.05
+TOP3 [library=0.70833, temporary=0.18710, source=0.12135]
+SEMANTIC query=renderer preferences top=rendering score=0.77401 margin=0.46991 accepted=true ms=1.19
+TOP3 [rendering=0.77401, configuration=0.30410, temporary=0.12012]
+SEMANTIC query=graphics display options top=rendering score=0.53733 margin=0.32693 accepted=true ms=1.06
+TOP3 [rendering=0.53733, photo=0.21039, configuration=0.14432]
+SEMANTIC query=database records top=database score=0.55612 margin=0.36903 accepted=true ms=1.01
+TOP3 [database=0.55612, spreadsheet=0.18709, media=0.17855]
+SEMANTIC query=purple elephant moon picnic top=backup score=0.12276 margin=0.03276 accepted=false ms=1.05
+TOP3 [backup=0.12276, library=0.09000, compiled=0.08706]
+SEMANTIC query=data file top=spreadsheet score=0.32758 margin=0.02693 accepted=false ms=0.81
+TOP3 [spreadsheet=0.32758, database=0.30065, document=0.21839]
+SEMANTIC query=xqzv pprrq top=backup score=0.14038 margin=0.02598 accepted=false ms=0.88
+TOP3 [backup=0.14038, media=0.11439, source=0.10970]
+SemanticTest PASS actual CPU inference
+PASS case-only external rename preserves protection
+PASS requeue invalidates old approval
+PASS missing primary with backup enters recovery
+PASS UI snapshots do not block during trash
+RegressionTest PASS 4 safety/liveness regressions
+BUILD OK

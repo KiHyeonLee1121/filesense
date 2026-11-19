@@ -1,0 +1,2 @@
+WindowsIntegrationTest PASS real trash, junction boundary, partial success; testFile=filesense-trash-test-bc31d120-aef0-413b-bf51-ece6fe73db4d.txt
+RECYCLE_BIN_CONFIRMED: filesense-trash-test-bc31d120-aef0-413b-bf51-ece6fe73db4d.txt

@@ -1,0 +1,2 @@
+FileSense practice data. All files in this folder were generated for this project.
+Explore the subfolders, classify files, and open the pending queue before moving anything to the recycle bin.
