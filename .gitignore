@@ -1,0 +1,5 @@
+build/
+data/state/*
+!data/state/.gitkeep
+data/test-*/
+*.log
