@@ -4,6 +4,7 @@
   <classpathentry kind="src" path="resources"/>
   <classpathentry kind="con" path="org.eclipse.jdt.launching.JRE_CONTAINER/org.eclipse.jdt.internal.debug.ui.launcher.StandardVMType/JavaSE-17"/>
   <classpathentry kind="lib" path="lib/jna-5.15.0.jar"/>
-  <classpathentry kind="lib" path="lib/onnxruntime-1.20.0.jar"/>
+  <classpathentry kind="lib" path="lib/onnxruntime-1.24.3.jar"/>
+  <classpathentry kind="lib" path="lib/flatlaf-3.6.1.jar"/>
   <classpathentry kind="output" path="build/eclipse"/>
 </classpath>

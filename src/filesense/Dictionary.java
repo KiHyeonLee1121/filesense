@@ -19,7 +19,7 @@ public final class Dictionary {
     }
     public List<Definition> definitions() { return List.copyOf(definitions); }
     public Optional<Definition> byExtension(String extension) { return definitions.stream().filter(d -> !extension.isBlank() && d.extensions().contains(extension)).findFirst(); }
-    public String version() { return "2026-11-20.1"; }
+    public String version() { return "2026-12-17.2"; }
     public static String extension(String name) { int dot = name.lastIndexOf('.'); return dot < 0 ? "" : name.substring(dot + 1).toLowerCase(Locale.ROOT); }
     public static String query(String path) {
         String text = path.replaceAll("(?<=[a-z])(?=[A-Z])", " ").replaceAll("\\.[^. /]+$", "").replaceAll("[^\\p{L}]+", " ").strip().toLowerCase(Locale.ROOT);

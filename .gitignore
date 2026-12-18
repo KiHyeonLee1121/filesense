@@ -3,3 +3,5 @@ data/state/*
 !data/state/.gitkeep
 data/test-*/
 *.log
+data/local/
+/runtime/

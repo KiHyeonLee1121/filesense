@@ -11,11 +11,48 @@ public final class FileService {
     private final PathPolicy policy;
     private final StateStore store;
     private volatile State state;
+    private record Change(String path, Entry before, Entry after) {}
+    private volatile List<Change> last = List.of();
+    boolean canUndo() { return !last.isEmpty() && !readOnly; }
+    boolean undoNeedsConfirmation() {
+        return last.stream().anyMatch(c -> c.after.category()==Category.NEEDED || c.before.category()==Category.DELETE);
+    }
+    // Restore a whole gesture in a single state write. Never undo a trash operation.
+    synchronized int undo() throws IOException {
+        ensureWritable();
+        List<Change> batch = last;
+        if (batch.isEmpty()) throw new Failure("NO_UNDO");
+        Map<String,Entry> entries = new HashMap<>(state.entries());
+        List<History> history = new ArrayList<>(state.history());
+        for (Change c : batch) {
+            if (entry(c.path) != c.after) throw new Failure("CHANGED");
+            Fingerprint current = Fingerprint.capture(policy,c.path);
+            if (!current.equals(c.after.fingerprint()) ||
+                    c.before.category()!=Category.NONE && !current.equals(c.before.fingerprint()))
+                throw new Failure("CHANGED");
+            Entry prior = c.before;
+            entries.remove(findKey(entries,c.path));
+            if (prior.category()!=Category.NONE)
+                entries.put(c.path,new Entry(prior.category(),prior.operation(),prior.fingerprint(),prior.error()));
+            history.add(new History(Instant.now().toString(),c.path,"UNDO","OK",0));
+        }
+        commit(new State(entries,history.subList(Math.max(0,history.size()-10000),history.size()),state.settings()));
+        last = List.of();
+        return batch.size();
+    }
     private volatile boolean readOnly;
     private volatile String warning = "";
     private static final boolean WINDOWS = System.getProperty("os.name").toLowerCase(Locale.ROOT).contains("win");
     public FileService(Path dataDirectory) throws IOException {
-        policy = new PathPolicy(dataDirectory.resolve("workspace"));
+        this(dataDirectory, new PathPolicy(dataDirectory.resolve("workspace")));
+    }
+    static FileService desktop(Path project) throws IOException {
+        return new FileService(project.resolve("data/local"),
+            new LocalPaths(project,Path.of(System.getProperty("user.home"))));
+    }
+    String initialFolder() { return policy instanceof LocalPaths local ? local.start() : ""; }
+    FileService(Path dataDirectory, PathPolicy policy) throws IOException {
+        this.policy = policy;
         store = new StateStore(dataDirectory);
         try { state = store.load(); }
         catch (IOException e) { state = State.empty(); readOnly = true; warning = "STATE_CORRUPT"; }
@@ -43,10 +80,16 @@ public final class FileService {
             for (Path path : stream) {
                 if (Thread.currentThread().isInterrupted()) throw new Failure("CANCELLED");
                 try {
+                    if (policy instanceof LocalPaths) {
+                        var dos = Files.readAttributes(path,java.nio.file.attribute.DosFileAttributes.class,LinkOption.NOFOLLOW_LINKS);
+                        if (dos.isHidden() || dos.isSystem() || dos.isOther() || dos.isSymbolicLink()) continue;
+                    }
                     String relative = policy.relative(path);
                     BasicFileAttributes a = Files.readAttributes(policy.resolve(relative), BasicFileAttributes.class, LinkOption.NOFOLLOW_LINKS);
                     items.add(new FileItem(relative, path.getFileName().toString(), a.isDirectory(), a.isDirectory() ? 0 : a.size(), a.lastModifiedTime().toMillis(), entry(relative)));
                 } catch (IOException e) {
+                    if (policy instanceof LocalPaths && e instanceof Failure
+                            && Set.of("OUTSIDE_ROOT","LINK_BLOCKED").contains(e.getMessage())) continue;
                     String relative = directory.isEmpty() ? path.getFileName().toString() : directory + "/" + path.getFileName();
                     items.add(new FileItem(relative, path.getFileName().toString(), false, 0, 0, new Entry(Category.UNKNOWN, Operation.FAILED, null, Failure.code(e))));
                 }
@@ -57,6 +100,7 @@ public final class FileService {
         return items;
     }
     public synchronized List<Outcome> classify(Collection<String> paths, Category category, boolean confirmedUnprotect) {
+        List<Change> changes = new ArrayList<>();
         List<Outcome> outcomes = new ArrayList<>(); Set<String> seen = new HashSet<>();
         for (String supplied : paths) {
             String path = supplied;
@@ -70,9 +114,12 @@ public final class FileService {
                 Fingerprint fp = Fingerprint.capture(policy, path);
                 Operation operation = category == Category.NEEDED ? Operation.PROTECTED : category == Category.DELETE ? Operation.PENDING : Operation.NORMAL;
                 update(path, new Entry(category, operation, fp, ""), "CLASSIFY_" + category, "OK", 0);
+                if (before.operation()==Operation.COMPLETED) before = Entry.empty();
+                changes.add(new Change(path,before,entry(path)));
                 outcomes.add(new Outcome(path, true, "OK", fp.size()));
             } catch (Exception e) { outcomes.add(new Outcome(path, false, Failure.code(e), 0)); }
         }
+        if (!changes.isEmpty()) last = List.copyOf(changes);
         return outcomes;
     }
     public synchronized void saveSettings(Settings settings) throws IOException { ensureWritable(); commit(new State(state.entries(), state.history(), settings)); }
@@ -95,6 +142,7 @@ public final class FileService {
         history.add(new History(Instant.now().toString(), path, action, result, bytes));
         if (history.size() > 10000) history = new ArrayList<>(history.subList(history.size() - 10000, history.size()));
         commit(new State(entries, history, state.settings()));
+        if (!action.startsWith("CLASSIFY_")) last = List.of();
     }
     synchronized void ensureWritable() throws IOException { if (readOnly) throw new Failure(warning); }
     private void commit(State next) throws IOException {

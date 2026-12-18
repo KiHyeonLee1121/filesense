@@ -54,7 +54,8 @@ public final class StateStore {
                 history.add(new History(required(p, prefix + "time"), required(p, prefix + "path"), required(p, prefix + "action"), required(p, prefix + "result"), Long.parseLong(required(p, prefix + "bytes"))));
             }
             Set<String> purposes = new HashSet<>(Arrays.asList(p.getProperty("purposes", "documents").split(",")));
-            return new State(entries, history, new Settings(purposes, required(p, "preference"), Boolean.parseBoolean(required(p, "configured"))));
+            return new State(entries, history, new Settings(purposes, required(p, "preference"), Boolean.parseBoolean(required(p, "configured")),
+                Performance.valueOf(p.getProperty("performance", "AUTO"))));
         } catch (RuntimeException e) { throw new Failure("STATE_CORRUPT"); }
     }
     public void save(State state) throws IOException {
@@ -69,6 +70,7 @@ public final class StateStore {
         Properties p = new Properties(); p.setProperty("version", "1");
         p.setProperty("configured", String.valueOf(state.settings().configured()));
         p.setProperty("purposes", String.join(",", new TreeSet<>(state.settings().purposes())));
+        p.setProperty("performance", state.settings().performance().name());
         p.setProperty("preference", state.settings().preference());
         p.setProperty("entries", String.valueOf(state.entries().size()));
         int i = 0;

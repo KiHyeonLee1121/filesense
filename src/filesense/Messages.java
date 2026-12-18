@@ -12,6 +12,7 @@ public final class Messages {
         catch (IOException e) { throw new ExceptionInInitializerError(e); }
     }
     private Messages() {}
+    static String pattern(String key) { return Objects.requireNonNull(TEXT.getProperty(key)); }
     public static String text(String key, Object... args) { return MessageFormat.format(TEXT.getProperty(key, key), args); }
     public static String error(String code) { return text("error." + code) + " [" + code + "]"; }
     public static String bytes(long size) {

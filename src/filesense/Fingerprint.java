@@ -9,6 +9,12 @@ import java.security.*;
 import java.util.*;
 
 public record Fingerprint(long size, String modified, String created, String key, String sha256) {
+    // Selection reads the header only. Classification and trash still hash every byte.
+    static Fingerprint attributes(PathPolicy policy, String key) throws IOException {
+        var a = Files.readAttributes(policy.resolve(key),BasicFileAttributes.class,LinkOption.NOFOLLOW_LINKS);
+        if (!a.isRegularFile()) throw new Failure("NOT_REGULAR");
+        return new Fingerprint(a.size(),a.lastModifiedTime().toString(),a.creationTime().toString(),Objects.toString(a.fileKey(),""),"");
+    }
     public static Fingerprint capture(PathPolicy policy, String relative) throws IOException {
         Path path = policy.resolve(relative);
         BasicFileAttributes before = Files.readAttributes(path, BasicFileAttributes.class, LinkOption.NOFOLLOW_LINKS);

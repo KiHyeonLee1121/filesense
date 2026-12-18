@@ -1,0 +1,12 @@
+budget.csv budget
+assignment_notes.md school
+기말과제_최종본.md school
+생활비_가계부.csv budget
+팀회의록.txt meeting
+최종보고서.pdf report
+thumbnail.cache preview
+renderer_preferences_01.bin graphics
+welcome.txt other
+랜덤데이터.bin other
+8f4a9c02.bin other
+example.dll other

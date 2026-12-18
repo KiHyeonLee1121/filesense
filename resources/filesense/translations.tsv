@@ -1,0 +1,32 @@
+ini	A .ini file is used to store configuration settings for programs or applications.	INI 파일에는 프로그램의 언어나 화면 배치 같은 설정이 저장됩니다.
+dll	A .dll file is used to load and execute code from a DLL file.	DLL 파일은 프로그램을 실행할 때 필요한 기능을 제공합니다.
+csv	A .csv file is used to store and share data in a structured format.	CSV 파일은 표의 데이터를 쉼표로 구분해 저장하고 다른 프로그램과 주고받을 때 씁니다.
+pdf	A .pdf file is used to store and share documents, images, and other files in a structured format.	PDF 파일은 다른 기기에서도 문서의 글과 그림을 같은 배치로 볼 수 있게 해 줍니다.
+json	A .json file is used to store and exchange data in a structured format.	JSON 파일은 프로그램들이 데이터를 저장하거나 서로 주고받을 때 씁니다.
+exe	A .exe file is used to run applications and programs on a computer.	EXE 파일을 열면 프로그램이 실행됩니다.
+png	A .png file is used to store images in a format that's easy to view and edit.	PNG 파일에는 사진이나 화면 캡처 같은 이미지가 저장됩니다.
+jpg	A .jpg file is used to store images in a format that can be easily viewed and used.	JPG 파일은 사진이나 그림을 저장하는 데 쓰입니다.
+docx	A .docx file is used to store and edit documents, such as reports, instructions, or other written content.	DOCX 파일은 보고서나 메모처럼 내용을 수정할 수 있는 문서입니다.
+xlsx	A .xlsx file is used to store and share Excel worksheets.	XLSX 파일에는 엑셀에서 만든 표와 계산식이 저장됩니다.
+pptx	A .pptx file is used to create and share presentations.	PPTX 파일은 발표용 슬라이드를 만들고 공유할 때 씁니다.
+mp3	A .mp3 file is used to store audio files, such as music or voice messages.	MP3 파일에는 음악이나 음성 메시지 같은 소리가 담깁니다.
+mp4	A .mp4 file is used to store and play back videos.	MP4 파일은 영상과 소리를 함께 저장하고 재생할 때 씁니다.
+txt	A .txt file is used to store text files, such as notes, messages, or instructions.	TXT 파일은 메모나 안내문처럼 글로 된 내용을 저장할 때 씁니다.
+log	A .log file is used to record information about a system or application.	LOG 파일에는 컴퓨터나 프로그램의 작동 기록이 남습니다.
+db	A .db file is used to store and manage data in a database system.	DB 파일은 프로그램이 여러 기록을 모아 두고 필요할 때 찾아보는 데 씁니다.
+tmp	A .tmp file is used to store temporary files on a computer.	TMP 파일은 프로그램이 작업 중인 내용을 잠시 저장할 때 씁니다.
+bak	A .bak file is used to store backup copies of files or folders.	BAK 파일은 원본을 복구할 수 있도록 따로 저장한 사본입니다.
+cfg	A .cfg file is used to store configuration settings for applications or programs.	CFG 파일에는 프로그램이 실행될 때 불러오는 설정이 저장됩니다.
+xml	A .xml file is used to store and exchange data in a structured format.	XML 파일은 항목별로 데이터를 정리해 저장하고 주고받을 때 씁니다.
+jar	A .jar file is used to store and distribute software, such as applications, libraries, or other files.	JAR 파일은 자바 프로그램이나 프로그램에 필요한 기능을 하나로 묶은 파일입니다.
+java	A .java file is used to write code that can be compiled into a binary file that can be run on a computer.	JAVA 파일에는 자바 프로그램을 만드는 데 쓰는 코드가 들어 있습니다.
+yaml	A .yaml file is used to store and retrieve data in a structured way.	YAML 파일은 설정값이나 데이터를 항목별로 정리해 저장할 때 씁니다.
+md	A .md file is used to store and share information, such as text, code, or other content.	MD 파일은 글과 코드를 함께 적어 문서로 공유할 때 씁니다.
+psd	A .psd file is used to store and edit images, which can be used for design, photography, or graphic design projects.	PSD 파일은 사진이나 디자인 작업을 저장하고 이어서 편집할 때 씁니다.
+msi	A .msi file is used to install software programs on a computer.	MSI 파일은 윈도우에서 프로그램을 설치할 때 씁니다.
+py	A .py file is used to write Python code that can be executed by a computer.	PY 파일에는 컴퓨터에서 실행할 수 있는 파이썬 코드가 들어 있습니다.
+wav	A .wav file is used to store audio files, which can be played on devices or in a home audio system.	WAV 파일에는 음악이나 녹음한 소리가 담깁니다.
+sqlite	A .sqlite file is used to store and manage data in a relational database format.	SQLite 파일은 프로그램이 서로 관련된 기록을 표로 정리해 관리할 때 씁니다.
+rar	A .rar file is used to store and retrieve files and folders in a compressed format.	RAR 파일은 여러 파일과 폴더를 압축해 보관할 때 씁니다.
+ttf	A .ttf file is used to store the TrueType font format, which is used to render text on a computer display.	TTF 파일에는 화면이나 문서에 글자를 표시할 때 쓰는 글꼴이 들어 있습니다.
+webp	A .webp file is used to store images in a compressed format, making them more efficient and suitable for use in web applications.	WebP 파일은 사진이나 그림의 용량을 줄여 저장할 때 쓰는 이미지 파일입니다.

@@ -13,7 +13,9 @@ public final class DeleteService {
         private final Map<String, Fingerprint> accepted;
         private final List<Outcome> excluded;
         private final Map<String, Entry> entries;
-        private Approval(Map<String, Fingerprint> accepted, List<Outcome> excluded, Map<String, Entry> entries) { this.accepted = Collections.unmodifiableMap(new LinkedHashMap<>(accepted)); this.excluded = List.copyOf(excluded); this.entries = Map.copyOf(entries); }
+        private final Map<String, FormatCheck> formats;
+        FormatCheck format(String path) { return formats.get(path); }
+        private Approval(Map<String, Fingerprint> accepted, List<Outcome> excluded, Map<String, Entry> entries, Map<String, FormatCheck> formats) { this.formats = Map.copyOf(formats); this.accepted = Collections.unmodifiableMap(new LinkedHashMap<>(accepted)); this.excluded = List.copyOf(excluded); this.entries = Map.copyOf(entries); }
         public Map<String, Fingerprint> accepted() { return accepted; }
         public List<Outcome> excluded() { return excluded; }
         public long bytes() { return accepted.values().stream().mapToLong(Fingerprint::size).sum(); }
@@ -28,12 +30,17 @@ public final class DeleteService {
     public Approval preflight() {
         synchronized (files) {
             Map<String, Fingerprint> accepted = new LinkedHashMap<>(); List<Outcome> excluded = new ArrayList<>();
+            Map<String, FormatCheck> formats = new HashMap<>();
             for (String path : files.queued()) {
-                try { accepted.put(path, validate(path, files.entry(path).fingerprint())); }
+                try {
+                    Fingerprint current = validate(path, files.entry(path).fingerprint());
+                    formats.put(path, FormatCheck.inspect(files.policy(), path));
+                    accepted.put(path, current);
+                }
                 catch (Exception e) { excluded.add(new Outcome(path, false, Failure.code(e), 0)); }
             }
             Map<String, Entry> entries = new HashMap<>(); accepted.keySet().forEach(path -> entries.put(path, files.entry(path)));
-            Approval approval = new Approval(accepted, excluded, entries); issued.add(approval); return approval;
+            Approval approval = new Approval(accepted, excluded, entries, formats); issued.add(approval); return approval;
         }
     }
     public void cancel(Approval approval) { synchronized (files) { issued.remove(approval); } }
