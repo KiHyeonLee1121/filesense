@@ -44,15 +44,7 @@ public final class FileService {
     private volatile String warning = "";
     private static final boolean WINDOWS = System.getProperty("os.name").toLowerCase(Locale.ROOT).contains("win");
     public FileService(Path dataDirectory) throws IOException {
-        this(dataDirectory, new PathPolicy(dataDirectory.resolve("workspace")));
-    }
-    static FileService desktop(Path project) throws IOException {
-        return new FileService(project.resolve("data/local"),
-            new LocalPaths(project,Path.of(System.getProperty("user.home"))));
-    }
-    String initialFolder() { return policy instanceof LocalPaths local ? local.start() : ""; }
-    FileService(Path dataDirectory, PathPolicy policy) throws IOException {
-        this.policy = policy;
+        policy = new PathPolicy(dataDirectory.resolve("workspace"));
         store = new StateStore(dataDirectory);
         try { state = store.load(); }
         catch (IOException e) { state = State.empty(); readOnly = true; warning = "STATE_CORRUPT"; }
@@ -80,16 +72,10 @@ public final class FileService {
             for (Path path : stream) {
                 if (Thread.currentThread().isInterrupted()) throw new Failure("CANCELLED");
                 try {
-                    if (policy instanceof LocalPaths) {
-                        var dos = Files.readAttributes(path,java.nio.file.attribute.DosFileAttributes.class,LinkOption.NOFOLLOW_LINKS);
-                        if (dos.isHidden() || dos.isSystem() || dos.isOther() || dos.isSymbolicLink()) continue;
-                    }
                     String relative = policy.relative(path);
                     BasicFileAttributes a = Files.readAttributes(policy.resolve(relative), BasicFileAttributes.class, LinkOption.NOFOLLOW_LINKS);
                     items.add(new FileItem(relative, path.getFileName().toString(), a.isDirectory(), a.isDirectory() ? 0 : a.size(), a.lastModifiedTime().toMillis(), entry(relative)));
                 } catch (IOException e) {
-                    if (policy instanceof LocalPaths && e instanceof Failure
-                            && Set.of("OUTSIDE_ROOT","LINK_BLOCKED").contains(e.getMessage())) continue;
                     String relative = directory.isEmpty() ? path.getFileName().toString() : directory + "/" + path.getFileName();
                     items.add(new FileItem(relative, path.getFileName().toString(), false, 0, 0, new Entry(Category.UNKNOWN, Operation.FAILED, null, Failure.code(e))));
                 }

@@ -40,16 +40,14 @@ record Startup(Path project, FileService files, Dictionary dictionary, List<Doma
     }
 
     static Startup prepare(Path project, Consumer<Phase> progress) throws IOException {
-        return prepare(project, FileService.desktop(project), progress);
-    }
-    static Startup prepare(Path project, FileService files, Consumer<Phase> progress) throws IOException {
+        FileService files = new FileService(project.resolve("data"));
         Dictionary dictionary = new Dictionary();
         progress.accept(Phase.PROFILE);
         var plan = InferencePlan.Hardware.detect().resolve(files.settings().performance());
         Models models = Models.open(project.resolve("models"),dictionary,plan,progress);
         try {
             progress.accept(Phase.FILES);
-            var items = files.list(files.initialFolder());
+            var items = files.list("");
             progress.accept(Phase.SCREEN);
             return new Startup(project,files,dictionary,items,plan,models);
         } catch (IOException | RuntimeException | LinkageError e) {

@@ -17,7 +17,7 @@ if ($Test) {
     $tests = @(Get-ChildItem test -Recurse -Filter '*.java' | ForEach-Object FullName)
     & $javac --release 17 -encoding UTF-8 -cp 'build/classes;lib/*' -d build/test-classes @tests
     if ($LASTEXITCODE -ne 0) { throw 'Test compilation failed.' }
-    foreach ($suite in @('CoreTest','UiTest','SemanticTest','RegressionTest','GuideTest','FormatTest','PurposeTest','DuplicateTest','InteractionTest','PerformanceTest','StartupTest','TranslationTest','DragTest','LocalFilesTest','OrganizeTest')) {
+    foreach ($suite in @('CoreTest','UiTest','SemanticTest','RegressionTest','GuideTest','FormatTest','PurposeTest','DuplicateTest','InteractionTest','PerformanceTest','StartupTest','TranslationTest','DragTest','OrganizeTest')) {
         if (Test-Path "build/test-classes/filesense/$suite.class") {
             & $java -ea -cp 'build/classes;build/test-classes;lib/*' "filesense.$suite"
             if ($LASTEXITCODE -ne 0) { throw "Test failed: $suite" }

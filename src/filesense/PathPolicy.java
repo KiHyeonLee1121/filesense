@@ -8,7 +8,7 @@ import java.nio.file.*;
 import java.nio.file.attribute.BasicFileAttributes;
 import java.util.Locale;
 
-public class PathPolicy {
+public final class PathPolicy {
     private final Path root;
     private final Path realRoot;
     private final Object rootKey;

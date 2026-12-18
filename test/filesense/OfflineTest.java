@@ -18,13 +18,11 @@ public final class OfflineTest {
         try (Socket ignored = new Socket("127.0.0.1", 9)) { } catch (SecurityException e) { blocked = true; }
         CoreTest.check(blocked, "network guard enforced");
         Path project = App.locateProject();
-        Path temp = Files.createTempDirectory(project.resolve("data"),"test-offline-");
-        Files.writeString(Files.createDirectory(temp.resolve("workspace")).resolve("welcome.txt"),"offline");
-        FileService files = new FileService(temp);
+        FileService files = new FileService(project.resolve("data"));
         CoreTest.check(!files.list("").isEmpty(), "relocated first startup lists fixtures");
         files.saveSettings(new Settings(Set.of("development"), "large", true));
         CoreTest.check(files.classify(List.of("welcome.txt"), Category.NEEDED, false).get(0).success(), "offline protection");
-        CoreTest.check(new FileService(temp).entry("welcome.txt").category() == Category.NEEDED, "offline restart restore");
+        CoreTest.check(new FileService(project.resolve("data")).entry("welcome.txt").category() == Category.NEEDED, "offline restart restore");
         try (SemanticAnalyzer model = SemanticAnalyzer.open(project.resolve("models"), new Dictionary())) {
             CoreTest.check(model.available(), "relocated offline model load");
             var match = model.analyze(Dictionary.query("settings/renderer_preferences_01.bin"));

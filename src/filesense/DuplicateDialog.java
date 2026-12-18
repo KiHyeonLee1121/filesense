@@ -30,9 +30,9 @@ final class DuplicateDialog extends JDialog {
     private List<DuplicateScan.Group> results = List.of();
     private SwingWorker<?,?> job;
 
-    DuplicateDialog(JFrame owner, FileService files, String folder, Consumer<String> reveal) {
+    DuplicateDialog(JFrame owner, FileService files, Consumer<String> reveal) {
         super(owner, text("dup.title"), true);
-        scanner = new DuplicateScan(files,folder);
+        scanner = new DuplicateScan(files);
         this.reveal = reveal;
         setDefaultCloseOperation(DISPOSE_ON_CLOSE);
         addWindowListener(new WindowAdapter() {

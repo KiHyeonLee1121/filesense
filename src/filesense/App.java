@@ -11,9 +11,9 @@ public final class App {
     public static void main(String[] args) {
         if (args.length > 0 && args[0].equals("--check")) {
             try {
-                FileService files = FileService.desktop(openProject());
+                FileService files = new FileService(openProject().resolve("data"));
                 new Dictionary();
-                System.out.println("STARTUP_OK files=" + files.list(files.initialFolder()).size() + " trashSupported=" + DeleteService.desktopSupported());
+                System.out.println("STARTUP_OK files=" + files.list("").size() + " trashSupported=" + DeleteService.desktopSupported());
             } catch (Exception | LinkageError e) {
                 System.err.println(code(e));
                 System.exit(1);
@@ -88,7 +88,7 @@ public final class App {
     static Path locateProject() throws java.io.IOException, java.net.URISyntaxException {
         Path location = Path.of(App.class.getProtectionDomain().getCodeSource().getLocation().toURI()).toAbsolutePath();
         Path current = Files.isRegularFile(location) ? location.getParent() : location;
-        for (int i = 0; current != null && i < 5; i++, current = current.getParent()) if (Files.isDirectory(current.resolve("lib")) && (Files.isRegularFile(current.resolve("dist/FileSense.jar")) || Files.isDirectory(current.resolve("src/filesense")))) return current;
+        for (int i = 0; current != null && i < 5; i++, current = current.getParent()) if (Files.isDirectory(current.resolve("data/workspace"))) return current;
         throw new Failure("PATH_UNVERIFIED");
     }
 }

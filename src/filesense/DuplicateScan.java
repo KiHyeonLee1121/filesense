@@ -26,9 +26,7 @@ final class DuplicateScan {
         }).thenComparingLong(c -> c.file.modified()).thenComparing(c -> c.file.path());
 
     private final FileService files;
-    private final String scope;
-    DuplicateScan(FileService files) { this(files,files.initialFolder()); }
-    DuplicateScan(FileService files,String scope) { this.files = files; this.scope = scope; }
+    DuplicateScan(FileService files) { this.files = files; }
 
     private static void checkpoint() throws Failure {
         if (Thread.currentThread().isInterrupted()) throw new Failure("CANCELLED");
@@ -37,7 +35,7 @@ final class DuplicateScan {
     Result run(IntConsumer progress) throws IOException {
         Map<Long, List<FileItem>> sizes = new LinkedHashMap<>();
         ArrayDeque<String> folders = new ArrayDeque<>();
-        folders.add(scope);
+        folders.add("");
         int seen = 0, skipped = 0, aliases = 0;
         while (!folders.isEmpty()) {
             checkpoint();
@@ -46,7 +44,7 @@ final class DuplicateScan {
             try { items = files.list(folder); }
             catch (IOException | DirectoryIteratorException e) {
                 checkpoint();
-                if (folder.equals(scope)) throw e;
+                if (folder.isEmpty()) throw e;
                 skipped++;
                 continue;
             }

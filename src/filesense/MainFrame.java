@@ -80,7 +80,7 @@ public final class MainFrame extends JFrame {
 
     private MainFrame(Path project, FileService files, Dictionary dictionary, Startup ready) {
         super(text("app.title")); this.dictionary = dictionary; this.project = project; this.files = files; risk = new RiskEngine(dictionary); deletion = new DeleteService(files);
-        folder = displayedFolder = files.initialFolder();
+        folder = displayedFolder = "";
         preview = new PreviewPane(files.policy());
         toastTimer.setRepeats(false);
         getRootPane().registerKeyboardAction(e->undoLast(),KeyStroke.getKeyStroke("control Z"),
@@ -219,7 +219,7 @@ public final class MainFrame extends JFrame {
         queueButton = Style.button("nav.queue","trash",Tone.OUTLINE,this::showQueue);
         tools.add(queueButton);
         tools.add(Style.button("nav.duplicates","copy",Tone.PRIMARY,() -> {
-            if (!busy) new DuplicateDialog(this,files,displayedFolder,this::revealDuplicate).showResults();
+            if (!busy) new DuplicateDialog(this,files,this::revealDuplicate).showResults();
         }));
         bar.add(tools,BorderLayout.EAST);
         return bar;
@@ -432,20 +432,16 @@ public final class MainFrame extends JFrame {
     private String parentOf(String key) {
         if (key.isEmpty()) return key;
         Path parent = Path.of(key).getParent();
-        if (parent == null) return files.policy() instanceof LocalPaths ? key : "";
+        if (parent == null) return "";
         return parent.toString().replace('\\','/');
     }
     private void chooseFolder() {
         if (busy) return;
-        try {
-            JFileChooser chooser = new JFileChooser(files.policy().resolve(displayedFolder).toFile());
-            chooser.setDialogTitle(text("nav.folder"));
-            chooser.setFileSelectionMode(JFileChooser.DIRECTORIES_ONLY);
-            chooser.setAcceptAllFileFilterUsed(false);
-            chooser.setMultiSelectionEnabled(false);
-            if (chooser.showDialog(this,text("nav.open"))==JFileChooser.APPROVE_OPTION)
-                navigate(files.policy().relative(chooser.getSelectedFile().toPath()));
-        } catch (Exception e) { showException(e); }
+        List<String> options = new ArrayList<>();
+        options.add(text("ui.root"));
+        for (FileItem item : model.items()) if (item.directory()) options.add(item.path());
+        Object chosen=JOptionPane.showInputDialog(this,text("nav.folder"),text("app.title"),JOptionPane.PLAIN_MESSAGE,null,options.toArray(),options.get(0));
+        if (chosen!=null) navigate(chosen.equals(options.get(0)) ? "" : chosen.toString());
     }
     private void revealDuplicate(String path) {
         String parent = parentOf(path);
@@ -499,7 +495,7 @@ public final class MainFrame extends JFrame {
         model.setItems(items);
         Path path = Path.of(folder);
         String name = path.getFileName()==null ? path.toString() : path.getFileName().toString();
-        if (folder.equals(files.initialFolder()) && name.equalsIgnoreCase("Downloads")) name = text("nav.downloads");
+
         if (name.codePointCount(0,name.length())>22) name = name.substring(0,name.offsetByCodePoints(0,18))+"\u2026";
         breadcrumb.setText(name.isEmpty() ? text("ui.root") : name);
         parentPath.setText(path.getParent()==null ? "" : path.getParent().toString());

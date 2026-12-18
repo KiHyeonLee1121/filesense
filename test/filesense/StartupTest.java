@@ -11,7 +11,7 @@ public final class StartupTest {
         Path workspace = Files.createDirectories(root.resolve("data/workspace"));
         Files.writeString(workspace.resolve("note.txt"),"startup");
         List<Phase> stages = new ArrayList<>();
-        Startup basic = Startup.prepare(root,new FileService(root.resolve("data")),stages::add);
+        Startup basic = Startup.prepare(root,stages::add);
         try (var models = basic.models()) {
             check(models.result() == Phase.BASIC,"without models");
             check(basic.items().size()==1,"listing fallback");
